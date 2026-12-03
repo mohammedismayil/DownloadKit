@@ -9,6 +9,7 @@ import Foundation
 public actor DownloadQueue {
     
     public init(maximumLimit: Int) {
+        precondition(maximumLimit > 0)
         self.maximumLimit = maximumLimit
     }
     
@@ -20,27 +21,27 @@ public actor DownloadQueue {
     }
     
     func downloadAll(_ urls: [URL]) async throws -> [URL] {
-        var paths: [URL] = []
-        return try await withThrowingTaskGroup(of: URL.self) { group in
-            
+        return try await withThrowingTaskGroup(of: (Int, URL).self) { group in
+            var results = [URL?](repeating: nil, count: urls.count)
             var currentIndex = 0
-            for _ in 0..<min(maximumLimit,urls.count)  {
-                let url = urls[currentIndex]
+            func addNext() {
+                guard currentIndex < urls.count else { return }
+                let index = currentIndex
+                let url = urls[index]
                 currentIndex += 1
                 group.addTask {
-                    try await self.download(url)
+                    (index, try await self.download(url))
                 }
+            }
+            for _ in 0..<min(maximumLimit,urls.count)  {
+                addNext()
             }
             
-            while let result = try await group.next() {
-                paths.append(result)
-                let url = urls[min(maximumLimit,currentIndex)]
-                currentIndex += 1
-                group.addTask {
-                    try await self.download(url)
-                }
+            while let (index, localURL) = try await group.next() {
+                results[index] = localURL
+                addNext()
             }
-            return paths
+            return results.compactMap({$0})
         }
     }
 }
