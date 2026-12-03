@@ -15,7 +15,7 @@ struct DownloadQueueTests {
     }
     
     @Test func downloadMultipleFiles() async throws {
-        let urls = [URL(string: "https://www.apple.com")!,URL(string: "https://www.apple.com")!,URL(string: "https://www.apple.com")!,URL(string: "https://www.google.com")!]
+        let urls = [URL(string: "https://www.apple.com")!,URL(string: "https://www.apple.com")!,URL(string: "https://www.apple.com")!,URL(string: "https://www.apple.com")!]
         let downloader = DownloadQueue(maximumLimit: 3)
         let paths = try await downloader.downloadAll(urls)
         #expect(paths.count == urls.count)
