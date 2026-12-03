@@ -1,8 +1,16 @@
 import Testing
+import Foundation
 @testable import DownloadKit
 
-@Test func example() async throws {
-    // Write your test here and use APIs like `#expect(...)` to check expected conditions.
-    // Swift Testing Documentation
-    // https://developer.apple.com/documentation/testing
+struct DownloadQueueTests {
+
+    @Test
+    func downloadsFile() async throws {
+        let queue = DownloadQueue()
+        let url = URL(string: "https://www.apple.com")!
+
+        let downloadedURL = try await queue.download(url)
+     
+        #expect(FileManager.default.fileExists(atPath: downloadedURL.path))
+    }
 }
